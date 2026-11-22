@@ -1,0 +1,135 @@
+{
+    "gemini_api_key": "",
+    "os_system": "windows",
+    "google_credentials_file": "",
+    "default_email_recipient": "",
+    "authorized_phone_number": "+",
+    "callmebot_phone": "",
+    "telephony_provider": "",
+    "callmebot_api_key": "",
+    "whatsapp_access_token": "",
+    "whatsapp_phone_number_id": "",
+    "whatsapp_recipient_phone": "",
+    "mcp_servers": "",
+    "esp32_serial_port": "com9",
+    "openweather_api_key": "",
+    "hud_style": "core",
+    "complex_coder_model": "gemini-2.5-flash-lite",
+    "text_analyzer_model": "gemini-2.5-flash-lite",
+    "meta_graph_version": "v22.0",
+    "instagram_business_account_id": "YOUR_IG_PRO_ACCOUNT_ID",
+    "instagram_access_token": "YOUR_INSTAGRAM_ACCESS_TOKEN",
+    "facebook_page_id": "YOUR_FACEBOOK_PAGE_ID",
+    "facebook_page_access_token": "YOUR_FACEBOOK_PAGE_TOKEN",
+    "morning_brief_enabled": true,
+    "assistant_name": "JARVIS",
+    "user_name": "",
+    "ui_color": "#00d4ff",
+    "camera_index": 0,
+    "plugin_config": {
+        "aircraft_report": {
+            "location": "",
+            "radius_km": "100",
+            "alert_m": "3000",
+            "interval": "60",
+            "max_alt_m": "any",
+            "units": "metric",
+            "radar": true
+        },
+        "whatsapp": {
+            "transport": "desktop",
+            "app_name": "Whatsapp",
+            "verify_contact": true,
+            "launch_wait": "",
+            "search_wait": ""
+        }
+    },
+    "plugins_enabled": {
+        "excel_writer": true
+    },
+    "providers": {
+        "creds": {
+            "openai_compat@custom": {
+                "catalog": "custom",
+                "base_url": "https://api.groq.com/openai/v1",
+                "model": "",
+                "api_key": "",
+                "vision": "",
+                "max_tools": "0",
+                "max_tool_chars": "0"
+            },
+            "openai_compat@gemini": {
+                "model": "",
+                "api_key": "",
+                "base_url": "http://127.0.0.1:11434/v1",
+                "vision": "",
+                "max_tools": "0",
+                "max_tool_chars": "0"
+            },
+            "openai_compat@openai": {
+                "model": "",
+                "api_key": "",
+                "base_url": "http://127.0.0.1:11434/v1",
+                "vision": "",
+                "max_tools": "0",
+                "max_tool_chars": "0"
+            },
+            "elevenlabs@elevenlabs": {
+                "api_key": "",
+                "voice_id": "",
+                "model": "eleven_flash_v2_5",
+                "stability": "0.5",
+                "similarity": "0.75"
+            },
+            "whisper@local": {
+                "backend": "local",
+                "base_url": "",
+                "api_key": "",
+                "catalog": "local",
+                "model": "base",
+                "device": "cpu",
+                "language": "",
+                "download_root": ""
+            },
+            "openai_compat@openrouter": {
+                "base_url": "https://openrouter.ai/api/v1",
+                "model": "nvidia/nemotron-3.5-super-vl:free",
+                "max_tools": "",
+                "max_tool_chars": "",
+                "catalog": "openrouter",
+                "api_key": "",
+                "vision": "1"
+            },
+            "openai_compat@together": {
+                "base_url": "https://api.together.xyz/v1",
+                "model": "",
+                "max_tools": "",
+                "max_tool_chars": "",
+                "catalog": "together"
+            }
+        },
+        "mode": "gemini",
+        "pipeline": {
+            "stt": "",
+            "llm": "openai_compat:ollama",
+            "tts": ""
+        },
+        "sidecar": "openai_compat@openrouter",
+        "sidecar_first": false,
+        "coding": "openai_compat@openrouter"
+    },
+    "floating_window_enabled": true,
+    "floating_window_pos": [
+        1380,
+        761
+    ],
+    "watermark_enabled": true,
+    "watermark_pos": [
+        1337,
+        460
+    ],
+    "input_device": "",
+    "output_device": "",
+    "wake_word_enabled": false,
+    "push_to_talk_enabled": false
+}

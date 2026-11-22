@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JARVIS // GOD'S EYE EARTH OBSERVATION HUD</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: #02050c;
+        color: #e0f7fa;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+    }
+    .hud-header {
+        position: absolute;
+        top: 20px;
+        left: 24px;
+        z-index: 100;
+        pointer-events: none;
+    }
+    .hud-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        color: #00e5ff;
+        text-shadow: 0 0 16px rgba(0, 229, 255, 0.6);
+    }
+    .hud-sub {
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: #80deea;
+        margin-top: 4px;
+    }
+    .hud-panel {
+        position: absolute;
+        bottom: 24px;
+        left: 24px;
+        background: rgba(4, 10, 20, 0.88);
+        border: 1px solid rgba(0, 229, 255, 0.35);
+        border-radius: 10px;
+        padding: 16px 20px;
+        z-index: 100;
+        backdrop-filter: blur(8px);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+    .nav-buttons {
+        position: absolute;
+        top: 20px;
+        right: 24px;
+        z-index: 100;
+        display: flex;
+        gap: 10px;
+    }
+    .nav-btn {
+        background: rgba(0, 229, 255, 0.15);
+        color: #00e5ff;
+        border: 1px solid rgba(0, 229, 255, 0.4);
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-weight: bold;
+        font-size: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .nav-btn:hover {
+        background: rgba(0, 229, 255, 0.35);
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+    }
+    iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+</style>
+</head>
+<body>
+    <div class="hud-header">
+        <div class="hud-title">👁️ J.A.R.V.I.S. // GOD'S EYE OBSERVATION</div>
+        <div class="hud-sub">GLOBAL EARTH SATELLITE HUD • OPTICAL SURVEILLANCE & RECONNAISSANCE</div>
+    </div>
+
+    <div class="nav-buttons">
+        <a class="nav-btn" href="https://zoom.earth/" target="_blank">Satellite Cloud Radar</a>
+        <a class="nav-btn" href="https://www.windy.com/" target="_blank">Live Atmosphere</a>
+        <a class="nav-btn" href="https://earth.google.com/web/" target="_blank">3D Earth Terrain</a>
+    </div>
+
+    <div class="hud-panel">
+        <div style="color: #00e5ff; font-weight: bold; margin-bottom: 4px;">ORBITAL STATUS</div>
+        <div>SATELLITE MESH: <span style="color: #37ff5f;">ONLINE 100%</span></div>
+        <div>GEOLOCATION: <b>GLOBAL TRACKING ACTIVE</b></div>
+        <div>OPTICAL FEED: <span style="color: #00e5ff;">CLEAR ATMOSPHERE</span></div>
+    </div>
+
+    <iframe id="godsEyeFrame" src="https://zoom.earth/#view=20,0,3z/layers=clouds,radar"></iframe>
+
+    <script>
+        // Read hash for query/location focusing
+        if (window.location.hash) {
+            const hash = window.location.hash.substring(1);
+            const params = new URLSearchParams(hash);
+            const loc = params.get('search') || params.get('location');
+            if (loc) {
+                document.getElementById('godsEyeFrame').src = 'https://zoom.earth/#search=' + encodeURIComponent(loc);
+            }
+        }
+    </script>
+</body>
+</html>

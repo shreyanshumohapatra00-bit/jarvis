@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JARVIS // STORAGE & DISK MAP HUD</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: #020408;
+        color: #e0f7fa;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 30px;
+        overflow-x: hidden;
+    }
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+    .title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #00e5ff;
+        text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+    .drive-card {
+        background: rgba(10, 18, 30, 0.7);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .drive-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-weight: bold;
+    }
+    .drive-letter { font-size: 16px; color: #ffffff; }
+    .drive-pct { font-size: 14px; color: #00e5ff; }
+    .progress-bar {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #00b0ff, #00e5ff);
+        border-radius: 5px;
+    }
+    .drive-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #80deea;
+    }
+    .treemap-section {
+        background: rgba(10, 18, 30, 0.7);
+        border: 1px solid rgba(0, 229, 255, 0.2);
+        border-radius: 12px;
+        padding: 24px;
+    }
+    .treemap-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #00e5ff;
+        margin-bottom: 16px;
+    }
+    .map-blocks {
+        display: flex;
+        height: 220px;
+        gap: 8px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .map-block {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 10px;
+        font-weight: bold;
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+    .map-block:hover { transform: scale(1.02); filter: brightness(1.2); }
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">💾 J.A.R.V.I.S. // DISK ALLOCATION MAP</div>
+        <div style="font-size: 12px; color: #80deea;">SYSTEM REPOSITORY VISUALIZER</div>
+    </div>
+
+    <div class="grid">
+        
+        <div class="drive-card" style="border: 1px solid #00e5ff;">
+            <div class="drive-header">
+                <span class="drive-letter">C: DRIVE</span>
+                <span class="drive-pct">68.6%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 68.6%;"></div>
+            </div>
+            <div class="drive-stats">
+                <span>Free: 76.6 GB</span>
+                <span>Total: 243.8 GB</span>
+            </div>
+        </div>
+        
+        <div class="drive-card" style="border: 1px solid rgba(0, 229, 255, 0.2);">
+            <div class="drive-header">
+                <span class="drive-letter">D: DRIVE</span>
+                <span class="drive-pct">56.1%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 56.1%;"></div>
+            </div>
+            <div class="drive-stats">
+                <span>Free: 101.9 GB</span>
+                <span>Total: 232.1 GB</span>
+            </div>
+        </div>
+        
+    </div>
+
+    <div class="treemap-section">
+        <div class="treemap-title">ALLOCATION TREEMAP // C: STORAGE DYNAMICS</div>
+        <div class="map-blocks">
+            <div class="map-block" style="flex: 4; background: rgba(0, 150, 255, 0.35); border: 1px solid #0096ff;">
+                <div style="font-size: 14px; color: #fff;">System & Apps</div>
+                <div style="font-size: 12px; color: #80deea; margin-top: 4px;">~45% Used</div>
+            </div>
+            <div class="map-block" style="flex: 3; background: rgba(0, 229, 255, 0.25); border: 1px solid #00e5ff;">
+                <div style="font-size: 14px; color: #fff;">User Data & Media</div>
+                <div style="font-size: 12px; color: #80deea; margin-top: 4px;">~30% Used</div>
+            </div>
+            <div class="map-block" style="flex: 2; background: rgba(255, 179, 0, 0.25); border: 1px solid #ffb300;">
+                <div style="font-size: 14px; color: #fff;">Cache & Temp</div>
+                <div style="font-size: 12px; color: #ffe082; margin-top: 4px;">~10% Used</div>
+            </div>
+            <div class="map-block" style="flex: 2; background: rgba(55, 255, 95, 0.2); border: 1px solid #37ff5f;">
+                <div style="font-size: 14px; color: #fff;">Free Available</div>
+                <div style="font-size: 12px; color: #b9f6ca; margin-top: 4px;">Available</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

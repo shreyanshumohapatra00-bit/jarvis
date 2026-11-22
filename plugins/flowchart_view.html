@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JARVIS // FLOWCHART ARCHITECT: Jarvis Armor Connection Flow</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: #02050c;
+        color: #e0f7fa;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 24px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+    }
+    .title {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #00e5ff;
+        text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+    }
+    .diagram-container {
+        flex: 1;
+        background: rgba(8, 16, 28, 0.7);
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        border-radius: 12px;
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: auto;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .mermaid {
+        max-width: 100%;
+    }
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">📊 J.A.R.V.I.S. // FLOWCHART BUILDER: JARVIS ARMOR CONNECTION FLOW</div>
+        <div style="font-size: 12px; color: #80deea;">AUTONOMOUS PROCESS DIAGRAM</div>
+    </div>
+
+    <div class="diagram-container">
+        <pre class="mermaid">
+graph TD
+    classDef startEnd fill:#00e5ff,stroke:#fff,stroke-width:2px,color:#000,font-weight:bold;
+    classDef process fill:#0f2744,stroke:#00e5ff,stroke-width:1.5px,color:#e0f7fa;
+    classDef decision fill:#ffb300,stroke:#fff,stroke-width:2px,color:#000,font-weight:bold;
+
+    Start([Start: Jarvis Armor Connection Flow]) --> Step1[Initialize System Request]
+    Step1 --> Decision{Validate Inputs}
+    Decision -- Valid --> Step2[Execute Core Workflow]
+    Decision -- Invalid --> Error[Log Error & Notify User]
+    Step2 --> Step3[Verify Success & Finalize]
+    Step3 --> Finish([Finish / Deliver Result])
+    Error --> Finish
+
+    class Start,Finish startEnd;
+    class Step1,Step2,Step3 process;
+    class Decision decision;
+    class Error process;
+        </pre>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#0f2744',
+                primaryTextColor: '#e0f7fa',
+                primaryBorderColor: '#00e5ff',
+                lineColor: '#00e5ff',
+                secondaryColor: '#ffb300',
+                tertiaryColor: '#081424'
+            }
+        });
+    </script>
+</body>
+</html>

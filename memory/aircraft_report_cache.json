@@ -1,0 +1,14 @@
+{
+ "places": {
+  "cuttack,odisha,india": {
+   "lat": 20.4686,
+   "lon": 85.8792,
+   "name": "Cuttack, Cuttack (M.Corp.) P.S, Cuttack, Odisha, 753001, India"
+  },
+  "Hyderabad": {
+   "lat": 17.360589,
+   "lon": 78.4740613,
+   "name": "Hyderabad, Bahadurpura mandal, Hyderabad, Telangana, India"
+  }
+ }
+}

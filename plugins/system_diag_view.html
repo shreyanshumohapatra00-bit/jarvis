@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JARVIS // HARDWARE DIAGNOSTICS HUD</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: #02050c;
+        color: #e0f7fa;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 30px;
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+        padding-bottom: 14px;
+        margin-bottom: 24px;
+    }
+    .title {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #00e5ff;
+        text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .card {
+        background: rgba(10, 20, 34, 0.7);
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        border-radius: 12px;
+        padding: 20px;
+    }
+    .card-title {
+        font-size: 13px;
+        font-weight: bold;
+        color: #80deea;
+        margin-bottom: 8px;
+    }
+    .card-val {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .table-card {
+        background: rgba(10, 20, 34, 0.7);
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        border-radius: 12px;
+        padding: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    th {
+        text-align: left;
+        padding: 8px 12px;
+        color: #80deea;
+        border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+        font-size: 12px;
+    }
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">⚡ J.A.R.V.I.S. // SYSTEM & HARDWARE DIAGNOSTICS</div>
+        <div style="font-size: 12px; color: #80deea;">REAL-TIME TELEMETRY SENSORS</div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-title">PROCESSOR LOAD (ALL 12 CORES)</div>
+            <div class="card-val">49.4%</div>
+            <div style="color: #37ff5f; font-size: 12px; margin-top: 6px;">● NORMAL THERMAL ENVELOPE</div>
+        </div>
+        <div class="card">
+            <div class="card-title">PHYSICAL MEMORY (RAM)</div>
+            <div class="card-val">13.6 / 15.6 GB</div>
+            <div style="color: #00e5ff; font-size: 12px; margin-top: 6px;">● 86.9% ALLOCATED</div>
+        </div>
+        <div class="card">
+            <div class="card-title">OPERATING ENVIRONMENT</div>
+            <div style="font-size: 15px; font-weight: bold; color: #fff; margin-top: 8px;">Windows-11-10.0.26300-SP0</div>
+            <div style="color: #37ff5f; font-size: 12px; margin-top: 14px;">● SECURITY KERNEL HEALTHY</div>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div style="font-size: 14px; font-weight: bold; color: #00e5ff;">TOP ACTIVE WORKLOAD PROCESSES</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>PROCESS NAME</th>
+                    <th>CPU ALLOCATION</th>
+                    <th>RAM ALLOCATION</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td style="padding: 8px 12px; color: #fff;">System Idle Process</td>
+            <td style="padding: 8px 12px; color: #00e5ff;">0.0%</td>
+            <td style="padding: 8px 12px; color: #ffb300;">0.0%</td>
+        </tr>
+        
+        <tr>
+            <td style="padding: 8px 12px; color: #fff;">msedge.exe</td>
+            <td style="padding: 8px 12px; color: #00e5ff;">0.0%</td>
+            <td style="padding: 8px 12px; color: #ffb300;">0.1%</td>
+        </tr>
+        
+        <tr>
+            <td style="padding: 8px 12px; color: #fff;">msedge.exe</td>
+            <td style="padding: 8px 12px; color: #00e5ff;">0.0%</td>
+            <td style="padding: 8px 12px; color: #ffb300;">0.1%</td>
+        </tr>
+        
+        <tr>
+            <td style="padding: 8px 12px; color: #fff;">powershell.exe</td>
+            <td style="padding: 8px 12px; color: #00e5ff;">0.0%</td>
+            <td style="padding: 8px 12px; color: #ffb300;">0.4%</td>
+        </tr>
+        
+        <tr>
+            <td style="padding: 8px 12px; color: #fff;">msedge.exe</td>
+            <td style="padding: 8px 12px; color: #00e5ff;">0.0%</td>
+            <td style="padding: 8px 12px; color: #ffb300;">0.1%</td>
+        </tr>
+        
+        <tr>
+            <td style="padding: 8px 12px; color: #fff;">python.exe</td>
+            <td style="padding: 8px 12px; color: #00e5ff;">0.0%</td>
+            <td style="padding: 8px 12px; color: #ffb300;">0.3%</td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

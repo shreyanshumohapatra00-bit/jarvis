@@ -1,0 +1,25 @@
+# ==============================================================================
+# J.A.R.V.I.S. ARMOR INTEGRATION REQUIREMENTS
+# ==============================================================================
+
+# Official Google APIs
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.1.0
+google-auth-httplib2>=0.1.1
+
+# Telephony (Twilio official SDK)
+twilio>=8.10.0
+
+# HTTP requests and networking
+requests>=2.31.0
+urllib3>=1.26.18,<3
+
+# Serial communication for ESP32
+pyserial>=3.5
+
+# Environment variable support
+python-dotenv>=1.0.0
+
+# Desktop notifications
+plyer>=2.1.0
+win10toast>=0.9; sys_platform == 'win32'

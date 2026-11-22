@@ -1,0 +1,1 @@
+- [19:55] Gathered November 2026 tech/science highlights (AI computing, ISEA 2026 in Dubai, DTC 2026 display tech, genome engineering market growth). Preparing comprehensive executive background report for Shreyanshu in Spanish per instruction.

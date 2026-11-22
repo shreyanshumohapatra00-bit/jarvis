@@ -1,0 +1,28 @@
+JARVIS GEMINI API KEY SETUP
+============================
+
+This ZIP does not contain a usable API key. Create your own key at:
+https://aistudio.google.com/app/apikey
+(Google AI Studio generates keys starting with AQ... or legacy AIzaSy...)
+
+Then either:
+1) Open config/api_keys.json and set:
+   "gemini_api_key": "YOUR_REAL_KEY"
+
+OR
+2) Open the project's .env file and set:
+   GEMINI_API_KEY=YOUR_REAL_KEY
+
+Use only one current key. Do not include the words Bearer or extra quotes.
+Close every running JARVIS process before changing credentials, then relaunch.
+
+This build's credential loader now:
+- Cleans pasted BOM/zero-width characters and surrounding quotes.
+- Checks config/api_keys.json first.
+- Checks this project's .env before inherited Windows environment variables.
+- Re-reads credentials after setup changes.
+
+If Google still returns "API key not valid", the key itself is not accepted by
+Google AI Studio (for example, it was revoked, copied incompletely, or belongs
+to a different project/API configuration). Generate a fresh key in AI Studio.
+Never share your key or put it in screenshots.

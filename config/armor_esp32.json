@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "url": "http://127.0.0.1:8765/api/sensors",
+  "fallback_wifi_url": "http://192.168.4.1/api/sensors",
+  "poll_interval_seconds": 1.0,
+  "request_timeout_seconds": 1.5
+}
