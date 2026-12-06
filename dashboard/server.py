@@ -331,7 +331,7 @@ def _ensure_network_access(*ports: int) -> None:
             return  # already fully configured
 
         # Build a .bat file — netsh + powershell, runs fast when elevated
-        bat_lines = ["@ off"]
+        bat_lines = ["@echo off"]
         if need_private:
             bat_lines.append(
                 'powershell -NoProfile -NonInteractive -Command "'

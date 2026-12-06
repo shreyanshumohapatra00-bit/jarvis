@@ -32,15 +32,6 @@ for _stream in ("stdout", "stderr"):
     except Exception:
         pass          # pythonw / redirected pipes / anything exotic — never fatal
 
-# ── HTTPS trusts the system's roots AND certifi's ────────────────────────────
-# A Windows store that never fetched a root failed every urllib call to that
-# site with an "SSL problem" (CERTIFICATE_VERIFY_FAILED). core/tls.py.
-try:
-    from core import tls as _tls
-    _tls.install()
-except Exception as _e:
-    print(f"[tls] not installed: {type(_e).__name__}")
-
 # ─────────────────────────────────────────────────────────────────────────────
 
 import asyncio
@@ -71,7 +62,7 @@ from memory.memory_manager import (
 # Only tools that are tied to live-session state stay inline in this file
 # (screen_process, close_camera, save_memory, manage_monitor, shutdown_jarvis,
 # system_status).
-from core import outcome
+from core import inputlock, outcome
 from core.action_loader import strip_meta
 from actions.screen_processor  import _capture_camera, _capture_screen
 from actions.system_monitor    import SystemMonitor, get_system_status
@@ -91,7 +82,7 @@ from core                      import undo as undo_stack
 from core                      import confirm as confirm_gate
 from core                      import audio_devices
 from core.action_loader        import discover_actions
-from core.echo              import EchoGuard
+from core.echo                 import EchoGuard
 from core.viseme               import VisemeStream
 from core.wake_word            import (
     WakeWordDetector, is_ready as wake_is_ready, install_and_download as wake_install,
@@ -369,7 +360,7 @@ _REPEAT_MIN = 12
 def _is_repeat_chunk(txt: str, buf: list) -> bool:
     """True if this transcript chunk has already been seen this turn.
 
-    EchoGuards against the API re-sending the tail of a response across the several
+    Guards against the API re-sending the tail of a response across the several
     turn_completes a tool-using turn produces.
     """
     if len(txt) < _REPEAT_MIN:
@@ -457,10 +448,11 @@ TOOL_DECLARATIONS = [
     {
         "name": "shutdown_jarvis",
         "description": (
-            "Shuts down the assistant completely. "
-            "Call this when the user expresses intent to end the conversation, "
-            "close the assistant, say goodbye, or stop Jarvis. "
-            "The user can say this in ANY language."
+            "Shuts the assistant's program down completely - it closes at once. "
+            "Only when the user explicitly asks to quit, close, exit or turn off "
+            "the assistant itself ('shut down', 'close Jarvis', 'exit'), in any "
+            "language. NOT for thanks, 'that's all', 'bye', 'see you' or the end "
+            "of a topic: then just answer briefly - the assistant stays on."
         ),
         "parameters": {
             "type": "OBJECT",
@@ -471,8 +463,11 @@ TOOL_DECLARATIONS = [
         "name": "save_memory",
         "description": (
             "Save an important personal fact about the user to long-term memory. "
-            "Call this silently whenever the user reveals something worth remembering: "
-            "name, age, city, job, preferences, hobbies, relationships, projects, or future plans. "
+            "Call this silently whenever the user STATES something about themselves "
+            "or their life worth remembering: name, age, city, job, preferences, hobbies, "
+            "relationships, projects, or future plans. A question they ask or a task they "
+            "give is not such a fact, and neither is the conversation itself - a greeting, "
+            "what was just asked, how it went. "
             "Do NOT call for: weather, reminders, searches, or one-time commands. "
             "Do NOT announce that you are saving — just call it silently. "
             "Values must be in English regardless of the conversation language."
@@ -492,7 +487,7 @@ TOOL_DECLARATIONS = [
                     )
                 },
                 "key":   {"type": "STRING", "description": "Short snake_case key (e.g. name, favorite_food, sister_name)"},
-                "value": {"type": "STRING", "description": "Concise value in English (e.g. Shreyanshu Mohapatra, pizza, older sister)"},
+                "value": {"type": "STRING", "description": "Concise value in English (e.g. Fatih, pizza, older sister)"},
             },
             "required": ["category", "key", "value"]
         }
@@ -638,7 +633,7 @@ class JarvisLive:
         # assistant ends up answering itself. Measured from the device rather than
         # guessed; see _play_audio.
         self._out_latency          = 0.20    # seconds, replaced with the real value
-        self._tail_until           = 0.0     # monotonic time the  tail expires
+        self._tail_until           = 0.0     # monotonic time the echo tail expires
         # Wall-clock time at which the audio written next will begin to sound.
         # The mouth is scheduled against this, never against "now": batches are
         # handed to the device far faster than they play, so "now" ran the lips
@@ -748,6 +743,13 @@ class JarvisLive:
             ))
         except Exception as e:
             print(f"[Routines] unavailable, using the fixed schedules: {e}")
+
+        # The input lock (core/inputlock): a plugin may hold this computer's own
+        # input - Face Lock does, until it has seen the owner. Holders are handed
+        # the interface here; the last one letting go wakes what waited for it.
+        inputlock.attach(self.ui, can_speak=lambda: bool(getattr(self, "session", None)
+                                                         and getattr(self, "_loop", None)))
+        inputlock.on_release(self._after_unlock)
 
         # ── Wake word ────────────────────────────────────────────────────────
         # _awake gates the mic (see _listen_audio) and the background speakers.
@@ -974,8 +976,21 @@ class JarvisLive:
     # said now, and how to say it. Everything reaches the session the way a
     # plugin's speech does.
 
+    def _after_unlock(self) -> None:
+        """The input lock was let go: now is when the user arrived."""
+        self._last_user_speech = time.monotonic()
+        poke = getattr(getattr(self, "_routines", None), "poke", None)
+        if callable(poke):
+            try:
+                poke()
+            except Exception:
+                pass
+
     def _routine_ready(self) -> bool:
         if not getattr(self, "session", None) or not getattr(self, "_loop", None):
+            return False
+        # Locked: nothing is said to whoever sits at the computer by itself.
+        if inputlock.held():
             return False
         if not getattr(self, "_awake", False):
             return False
@@ -1249,10 +1264,10 @@ class JarvisLive:
             # Hold the guard open across the device's own output latency plus a
             # margin for the room. The microphone is NOT muted during it — the
             # guard still lets a genuine reply through, so answering instantly
-            # still works. Only our own  is dropped.
+            # still works. Only our own echo is dropped.
             self._tail_until = time.monotonic() + self._out_latency + _TAIL_MARGIN
         if not value:
-            # The  history is deliberately NOT cleared here: the tail above
+            # The echo history is deliberately NOT cleared here: the tail above
             # still needs it to recognise our own voice. It is dropped when the
             # tail expires. What the guard learned about the room always stays.
             self._out_level = 0.0
@@ -1617,7 +1632,7 @@ class JarvisLive:
             elif name == "screen_process":
                 import time as _t_mod
                 _now = _t_mod.monotonic()
-                _cooldown = 4.0  # seconds — covers  window after speaking ends
+                _cooldown = 4.0  # seconds — covers echo window after speaking ends
                 if self._vision_busy or (_now - self._vision_last_time) < _cooldown:
                     _wait = max(0, _cooldown - (_now - self._vision_last_time))
                     print(f"[Vision] ⏳ Cooldown active ({_wait:.1f}s remaining) — ignoring duplicate call")
@@ -1797,6 +1812,10 @@ class JarvisLive:
         loop = asyncio.get_event_loop()
 
         def callback(indata, frames, time_info, status):
+            # Locked (core/inputlock): this computer's microphone is not
+            # listened to at all - not even for the wake word.
+            if inputlock.held():
+                return
             # ── Wake-word gate ───────────────────────────────────────────────
             # While asleep, the mic audio NEVER goes to Gemini (nothing is
             # streamed, so JARVIS can't respond to speech not addressed to it and
@@ -1817,22 +1836,22 @@ class JarvisLive:
             # listening to locally: if the user starts speaking, cut the answer
             # short the way a person would stop when interrupted.
             #
-            # The whole difficulty is  — on speakers the mic hears JARVIS.
+            # The whole difficulty is echo — on speakers the mic hears JARVIS.
             # So the test is not "is the mic loud" but "is the mic louder than
-            # the  of what we are playing right now", sustained long enough
+            # the echo of what we are playing right now", sustained long enough
             # that a cough or a keystroke cannot trigger it.
             if jarvis_speaking:
                 # Nothing is streamed while JARVIS talks.
                 #
                 # Interrupting by voice used to live here: `EchoGuard` can pick a
-                # user out from under our own , and `core/.py` still does
+                # user out from under our own echo, and `core/echo.py` still does
                 # that for the tail below. Re-enabling is small — classify each
                 # block here and call interrupt() after `required_blocks` of
                 # agreement — but it depends on the listener's room, so it stays
                 # out until it can be tried on real hardware.
                 return
 
-            # ──  tail ────────────────────────────────────────────────────
+            # ── Echo tail ────────────────────────────────────────────────────
             # The speaking flag has dropped but the speakers have not finished.
             # Sending this to the model is how an assistant hears itself, decides
             # it was addressed, and answers its own last sentence. The microphone
@@ -2121,7 +2140,7 @@ class JarvisLive:
             stream = _open_spk(None)
 
         # Ask the device how far behind the speakers actually are, rather than
-        # assuming. This is what the  tail is sized from, so a machine with a
+        # assuming. This is what the echo tail is sized from, so a machine with a
         # large audio buffer gets a correspondingly longer guard — and one with a
         # tiny buffer is not penalised with a delay it does not need.
         try:
@@ -2129,7 +2148,7 @@ class JarvisLive:
             if 0.0 < lat < 1.0:
                 self._out_latency = lat
             print(f"[JARVIS] 🔊 Output latency {self._out_latency*1000:.0f} ms "
-                  f"→  tail {(self._out_latency + _TAIL_MARGIN)*1000:.0f} ms")
+                  f"→ echo tail {(self._out_latency + _TAIL_MARGIN)*1000:.0f} ms")
         except Exception:
             pass
 
@@ -2544,6 +2563,11 @@ class JarvisLive:
                     self._dashboard._command_queue.get(), timeout=0.5
                 )
                 if not text:
+                    continue
+                # Locked (core/inputlock, Face Lock): a command from the web
+                # dashboard would walk round the lock - refused, not queued.
+                if inputlock.held():
+                    print("[Dashboard] Command refused: this computer is locked")
                     continue
                 # Wait up to 8s for session to become ready after a wake
                 for _ in range(80):

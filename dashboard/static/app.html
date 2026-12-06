@@ -509,7 +509,7 @@
       let stream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          audio: { channelCount: 1, Cancellation: true, noiseSuppression: true },
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
         });
       } catch (e) {
         sys(e.name === 'NotAllowedError'

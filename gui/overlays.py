@@ -27,7 +27,7 @@ from PyQt6.QtGui import (
     QPen, QPixmap, QRadialGradient, QShortcut,
 )
 from PyQt6.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
     QMainWindow, QPushButton, QScrollArea, QSizePolicy, QSplitter,
     QGraphicsScene, QGraphicsView, QGraphicsPixmapItem,
     QStackedWidget, QTextEdit, QVBoxLayout, QWidget, QProgressBar, QSlider,
@@ -40,7 +40,7 @@ from gui.theme import (
     qcol,
 )
 
-from gui.style import hud_font
+from gui.style import hud_font, scroll_css
 
 
 class SetupOverlay(QWidget):
@@ -53,7 +53,7 @@ class SetupOverlay(QWidget):
             SetupOverlay {{
                 background: rgba(0, 6, 10, 245);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
 
@@ -296,7 +296,7 @@ class CustomizeOverlay(QWidget):
             CustomizeOverlay {{
                 background: rgba(0, 6, 10, 245);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         lay = QVBoxLayout(self)
@@ -512,7 +512,7 @@ class PluginManagerOverlay(QWidget):
             PluginManagerOverlay {{
                 background: rgba(0, 6, 10, 245);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         self.setFixedWidth(self._OW)
@@ -535,8 +535,26 @@ class PluginManagerOverlay(QWidget):
             empty.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
             lay.addWidget(empty)
 
+        # The rows scroll: thirty plugins must not make the panel taller than
+        # the window (the window fits the panel to itself - _fit_popup).
+        rows = QWidget()
+        rows.setStyleSheet("background: transparent;")
+        rl = QVBoxLayout(rows)
+        rl.setContentsMargins(0, 0, 8, 0)
+        rl.setSpacing(6)
         for p in plugins:
-            lay.addLayout(self._build_row(p))
+            rl.addLayout(self._build_row(p))
+        rl.addStretch()
+        sc = QScrollArea()
+        sc.setWidget(rows)
+        sc.setWidgetResizable(True)
+        sc.setFrameShape(QFrame.Shape.NoFrame)
+        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        sc.setStyleSheet("QScrollArea { background: transparent; border: none; }" + scroll_css())
+        sc.viewport().setStyleSheet("background: transparent;")
+        sc.setMinimumHeight(min(len(plugins), 4) * 30)
+        self._rows_h = len(plugins) * 30
+        lay.addWidget(sc, 1)
 
         lay.addSpacing(4)
         close_btn = QPushButton("CLOSE")
@@ -554,6 +572,10 @@ class PluginManagerOverlay(QWidget):
         lay.addWidget(close_btn)
         self.adjustSize()
 
+    def sizeHint(self):
+        from PyQt6.QtCore import QSize
+        return QSize(self._OW, 16 + 40 + getattr(self, "_rows_h", 30) + 50 + 16)
+
     def _build_row(self, p: dict) -> QHBoxLayout:
         row = QHBoxLayout(); row.setSpacing(6)
 
@@ -568,7 +590,17 @@ class PluginManagerOverlay(QWidget):
         btn = QPushButton()
         btn.setFixedSize(72, 24)
         btn.setFont(hud_font(7, QFont.Weight.Bold))
-        if not p["valid"]:
+        if p.get("builtin"):
+            btn.setText("BUILT IN")
+            btn.setEnabled(False)
+            lbl.setText(p["name"])
+            btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent; color: {C.PRI};
+                    border: 1px solid {C.BORDER_A}; border-radius: 3px;
+                }}
+            """)
+        elif not p["valid"]:
             btn.setText("BROKEN")
             btn.setEnabled(False)
             btn.setStyleSheet(f"""
@@ -653,7 +685,7 @@ class ConfirmBanner(_HudOverlay):
             ConfirmBanner {{
                 background: rgba(14, 3, 0, 250);
                 border: 1px solid {C.ACC};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         self.setFixedWidth(self._OW)
@@ -751,7 +783,7 @@ class AudioDeviceOverlay(_HudOverlay):
             AudioDeviceOverlay {{
                 background: rgba(0, 6, 10, 245);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         self.setFixedWidth(self._OW)
@@ -1090,7 +1122,7 @@ class MemoryOverlay(_HudOverlay):
             MemoryOverlay {{
                 background: rgba(0, 6, 10, 246);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         self.setFixedWidth(self._OW)
@@ -1311,7 +1343,7 @@ class ClipboardPanel(QWidget):
             ClipboardPanel {{
                 background: rgba(0, 8, 14, 248);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         self.setFixedWidth(self._W)
@@ -1405,7 +1437,7 @@ class PluginSettingsOverlay(QWidget):
             PluginSettingsOverlay {{
                 background: rgba(0, 6, 10, 245);
                 border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
+                border-radius: 0px;
             }}
         """)
         self._sections = sections or []
@@ -1903,507 +1935,25 @@ class RemoteKeyOverlay(QWidget):
         self.closed.emit()
 
 
-class JarvisWatermarkWidget(QWidget):
-    """
-    Stark Arc-Reactor Holographic Floating Watermark HUD.
-    An always-on-top, frameless, semi-transparent desktop companion.
-    Floats in the screen corner across all applications (games, Chrome, desktop).
-    Supports smooth drag-and-drop repositioning, state animation, audio level visualization,
-    and double-click to restore the main Jarvis window.
-    """
-    _clicked_sig = pyqtSignal()
+# ── Mark 58: every pop-up wears the HUD frame (gui/widgets.FrameDecor) ───────
+from gui.widgets import FrameDecor as _FrameDecor  # noqa: E402
 
-    def __init__(self, main_win=None, assistant_name="Jarvis", parent=None):
-        super().__init__(parent)
-        self._main_win = main_win
-        self._assistant_name = assistant_name or "Jarvis"
-        self._state = "LISTENING"
-        self._level = 0.0
-        self._angle = 0.0
-        self._drag_pos = None
 
-        self.setWindowFlags(
-            Qt.WindowType.FramelessWindowHint |
-            Qt.WindowType.WindowStaysOnTopHint |
-            Qt.WindowType.Tool
-        )
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+def _framed(cls):
+    """Give every new instance of `cls` the HUD frame, after its own setup."""
+    original = cls.__init__
 
-        self.setFixedSize(164, 68)
-        self.setCursor(Qt.CursorShape.OpenHandCursor)
-        self.setToolTip(f"{self._assistant_name} Floating HUD\n• Drag to move anywhere\n• Double-click to open main window\n• Right-click for options")
-
-        self._restore_or_default_position()
-
-        self._anim_timer = QTimer(self)
-        self._anim_timer.setInterval(33)
-        self._anim_timer.timeout.connect(self._step_anim)
-        self._anim_timer.start()
-
-    def _restore_or_default_position(self):
+    def __init__(self, *args, **kwargs):
+        original(self, *args, **kwargs)
         try:
-            from memory.config_manager import load_api_keys
-            pos = load_api_keys().get("watermark_pos")
-            if pos and isinstance(pos, (list, tuple)) and len(pos) == 2:
-                self.move(int(pos[0]), int(pos[1]))
-                return
-        except Exception:
-            pass
-        self._set_default_position()
-
-    def _set_default_position(self):
-        screen = QApplication.primaryScreen()
-        if screen:
-            geom = screen.availableGeometry()
-            self.move(geom.right() - self.width() - 25, geom.bottom() - self.height() - 35)
-
-    def _step_anim(self):
-        speed = 2.4 if self._state in ("THINKING", "PROCESSING", "SPEAKING") else 0.8
-        self._angle = (self._angle + speed) % 360.0
-        if self.isVisible():
-            self.update()
-
-    def set_state(self, state: str):
-        self._state = state or "LISTENING"
-        if self.isVisible():
-            self.update()
-
-    def set_level(self, level: float):
-        self._level = max(0.0, min(1.0, float(level or 0.0)))
-        if self.isVisible():
-            self.update()
-
-    def set_assistant_name(self, name: str):
-        self._assistant_name = name or "Jarvis"
-        if self.isVisible():
-            self.update()
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
-            self._drag_pos = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
-            self.setCursor(Qt.CursorShape.ClosedHandCursor)
-            event.accept()
-        elif event.button() == Qt.MouseButton.RightButton:
-            self._show_context_menu(event.globalPosition().toPoint())
-            event.accept()
-
-    def mouseMoveEvent(self, event):
-        if event.buttons() == Qt.MouseButton.LeftButton and self._drag_pos is not None:
-            self.move(event.globalPosition().toPoint() - self._drag_pos)
-            event.accept()
-
-    def mouseReleaseEvent(self, event):
-        self._drag_pos = None
-        self.setCursor(Qt.CursorShape.OpenHandCursor)
-        try:
-            from memory.config_manager import _save_flag
-            _save_flag("watermark_pos", [self.x(), self.y()])
-        except Exception:
-            pass
-        event.accept()
-
-    def mouseDoubleClickEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
-            if self._main_win:
-                self._main_win.showNormal()
-                self._main_win.raise_()
-                self._main_win.activateWindow()
-            event.accept()
-
-    def _show_context_menu(self, global_pos):
-        from PyQt6.QtWidgets import QMenu
-        menu = QMenu(self)
-        menu.setStyleSheet(f"""
-            QMenu {{
-                background-color: {C.PANEL};
-                color: {C.TEXT};
-                border: 1px solid {C.BORDER_B};
-                border-radius: 6px;
-                padding: 4px;
-                font-family: 'Courier New';
-                font-size: 8pt;
-            }}
-            QMenu::item {{
-                padding: 6px 14px;
-                border-radius: 4px;
-            }}
-            QMenu::item:selected {{
-                background-color: {C.PRI};
-                color: {C.BG};
-            }}
-        """)
-        act_open = menu.addAction(f"Open {self._assistant_name}")
-        act_reset = menu.addAction("Reset Position")
-        menu.addSeparator()
-        act_hide = menu.addAction("Hide Floating HUD")
-        
-        chosen = menu.exec(global_pos)
-        if chosen == act_open and self._main_win:
-            self._main_win.showNormal()
-            self._main_win.raise_()
-            self._main_win.activateWindow()
-        elif chosen == act_reset:
-            self._set_default_position()
-            try:
-                from memory.config_manager import _save_flag
-                _save_flag("watermark_pos", [self.x(), self.y()])
-            except Exception:
-                pass
-        elif chosen == act_hide:
-            if self._main_win and hasattr(self._main_win, "_toggle_watermark"):
-                self._main_win._toggle_watermark()
-            else:
-                self.hide()
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        p.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
-
-        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
-        p.fillRect(self.rect(), Qt.GlobalColor.transparent)
-        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-
-        w, h = self.width(), self.height()
-
-        path = QPainterPath()
-        path.addRoundedRect(1, 1, w - 2, h - 2, 14, 14)
-        p.fillPath(path, QColor(0, 8, 14, 220))
-
-        border_pen = QPen(QColor(C.BORDER_B), 1.2)
-        p.setPen(border_pen)
-        p.drawPath(path)
-
-        cx, cy = 34.0, h / 2.0
-        r_outer = 20.0
-
-        state_col = QColor(C.PRI)
-        if self._state in ("THINKING", "PROCESSING"):
-            state_col = QColor(C.ACC2)
-        elif self._state == "SPEAKING":
-            state_col = QColor(C.GREEN)
-        elif self._state == "MUTED":
-            state_col = QColor(C.MUTED_C)
-
-        p.save()
-        p.translate(cx, cy)
-        p.rotate(self._angle)
-        arc_pen = QPen(state_col, 1.8)
-        p.setPen(arc_pen)
-        p.drawArc(int(-r_outer), int(-r_outer), int(r_outer * 2), int(r_outer * 2), 0, 110 * 16)
-        p.drawArc(int(-r_outer), int(-r_outer), int(r_outer * 2), int(r_outer * 2), 180 * 16, 110 * 16)
-        p.restore()
-
-        pulse = 0.5 + 0.5 * math.sin(math.radians(self._angle * 3))
-        r_core = 7.0 + (3.0 * self._level) + (2.0 * pulse)
-        glow_grad = QRadialGradient(cx, cy, r_core + 4)
-        glow_grad.setColorAt(0.0, state_col)
-        state_fade = QColor(state_col)
-        state_fade.setAlpha(0)
-        glow_grad.setColorAt(1.0, state_fade)
-        p.setBrush(QBrush(glow_grad))
-        p.setPen(Qt.PenStyle.NoPen)
-        p.drawEllipse(QPointF(cx, cy), r_core + 3, r_core + 3)
-
-        p.setBrush(QBrush(QColor(C.WHITE)))
-        p.drawEllipse(QPointF(cx, cy), 3.0, 3.0)
-
-        name_x = 64
-        p.setPen(QColor(C.WHITE))
-        name_font = QFont("Courier New", 9, QFont.Weight.Bold)
-        p.setFont(name_font)
-        p.drawText(name_x, 26, self._assistant_name.upper())
-
-        p.setFont(QFont("Courier New", 7))
-        p.setPen(state_col)
-        p.drawText(name_x, 40, f"● {self._state}")
-
-        bar_x = name_x
-        bar_y = 48
-        bar_w = 82
-        bar_h = 4
-        p.fillRect(bar_x, bar_y, bar_w, bar_h, QColor(C.BAR_BG))
-        fill_w = int(bar_w * max(0.12, self._level))
-        p.fillRect(bar_x, bar_y, fill_w, bar_h, state_col)
+            _FrameDecor(self)
+        except Exception as e:                         # cosmetic: never fatal
+            print(f"[HUD] frame not added to {cls.__name__}: {e}")
+    __init__.__wrapped__ = original
+    cls.__init__ = __init__
+    return cls
 
 
-
-
-
-
-class _GestureRenderCanvas(QWidget):
-    CONNECTIONS = [
-        (0, 1), (1, 2), (2, 3), (3, 4),
-        (0, 5), (5, 6), (6, 7), (7, 8),
-        (5, 9), (9, 10), (10, 11), (11, 12),
-        (9, 13), (13, 14), (14, 15), (15, 16),
-        (13, 17), (17, 18), (18, 19), (19, 20),
-        (0, 17)
-    ]
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
-        self.setAutoFillBackground(False)
-        self._landmarks: list[tuple[float, float, float]] = []
-        self._hand_visible = False
-        self._search_phase = 0
-        self._target_opacity = 0.0
-        self._skeleton_opacity = 0.0
-        self._invert_x = True
-
-    def set_invert_x(self, invert: bool):
-        self._invert_x = invert
-        self.update()
-
-    def set_landmarks(self, landmarks: list[tuple[float, float, float]]):
-        self._landmarks = landmarks or []
-        self.update()
-
-    def set_hand_visible(self, visible: bool):
-        self._hand_visible = visible
-        self._target_opacity = 1.0 if visible else 0.0
-        self.update()
-
-    def set_search_phase(self, phase: int):
-        self._search_phase = phase
-        self.update()
-
-    def _normalized_points(self, rect: QRectF) -> list[QPointF]:
-        if not self._landmarks:
-            return []
-        xs = [p[0] for p in self._landmarks]
-        ys = [p[1] for p in self._landmarks]
-        min_x, max_x = min(xs), max(xs)
-        min_y, max_y = min(ys), max(ys)
-        bbox_w = max_x - min_x
-        bbox_h = max_y - min_y
-        if bbox_w < 1e-4:
-            bbox_w = 1e-4
-        if bbox_h < 1e-4:
-            bbox_h = 1e-4
-        avail_w = rect.width() * 0.82
-        avail_h = rect.height() * 0.82
-        scale = min(avail_w / bbox_w, avail_h / bbox_h)
-        center_x = rect.center().x()
-        center_y = rect.center().y()
-        mid_x = (min_x + max_x) / 2.0
-        mid_y = (min_y + max_y) / 2.0
-        points: list[QPointF] = []
-        for x, y, _ in self._landmarks:
-            if getattr(self, "_invert_x", True):
-                px = center_x - (x - mid_x) * scale
-            else:
-                px = center_x + (x - mid_x) * scale
-            py = center_y + (y - mid_y) * scale
-            points.append(QPointF(px, py))
-        return points
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = QRectF(self.rect())
-        painter.fillRect(rect, QColor(3, 4, 7))
-
-        if self._hand_visible and len(self._landmarks) >= 21:
-            self._skeleton_opacity += (self._target_opacity - self._skeleton_opacity) * 0.24
-            pts = self._normalized_points(rect)
-            if pts:
-                glow_pen = QPen(QColor(0, 229, 255, int(120 * self._skeleton_opacity)), 16,
-                                Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
-                painter.setPen(glow_pen)
-                for a, b in self.CONNECTIONS:
-                    painter.drawLine(pts[a], pts[b])
-
-                edge_pen = QPen(QColor(220, 250, 255, int(220 * self._skeleton_opacity)), 3,
-                                Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
-                painter.setPen(edge_pen)
-                for a, b in self.CONNECTIONS:
-                    painter.drawLine(pts[a], pts[b])
-
-                for point in pts:
-                    radius = 6.0
-                    grad = QRadialGradient(point, radius * 2.2)
-                    grad.setColorAt(0.0, QColor(255, 255, 255, int(240 * self._skeleton_opacity)))
-                    grad.setColorAt(0.15, QColor(0, 229, 255, int(180 * self._skeleton_opacity)))
-                    grad.setColorAt(1.0, QColor(0, 150, 255, int(16 * self._skeleton_opacity)))
-                    painter.setBrush(QBrush(grad))
-                    painter.setPen(Qt.PenStyle.NoPen)
-                    painter.drawEllipse(point, radius * 1.4, radius * 1.4)
-                    painter.setBrush(QColor(255, 255, 255, int(230 * self._skeleton_opacity)))
-                    painter.drawEllipse(point, 3.0, 3.0)
-        else:
-            self._skeleton_opacity += (self._target_opacity - self._skeleton_opacity) * 0.24
-            dot_count = (self._search_phase // 8) % 4
-            message = "Searching for hand" + ("." * dot_count)
-            painter.setPen(QColor(160, 200, 220, 180))
-            painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Medium))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, message)
-
-        painter.end()
-
-
-class GestureCameraPreview(QFrame):
-    """
-    Jarvis  Hand Gesture HUD Camera & Cursor Preview Panel.
-    Displays real-time holographic hand landmark skeleton, current detected gesture,
-    and cursor coordinates with full controls (Invert X, Sensitivity, Toggle Mouse).
-    """
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setObjectName("GestureCameraPreview")
-        self.setStyleSheet(
-            f"""
-            QFrame#GestureCameraPreview {{
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(7, 10, 16, 250),
-                    stop:1 rgba(2, 4, 8, 250));
-                border: 1px solid rgba(0, 229, 255, 0.35);
-                border-radius: 14px;
-            }}
-            QLabel {{ background: transparent; }}
-            """
-        )
-        self.setFixedSize(290, 340)
-
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(12, 10, 12, 10)
-        lay.setSpacing(6)
-
-        # Header
-        hdr = QHBoxLayout()
-        title = QLabel("✋ Jarvis. GESTURES")
-        title.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        title.setStyleSheet("color: #00e5ff; letter-spacing: 1px;")
-        hdr.addWidget(title)
-        hdr.addStretch()
-
-        self._status_dot = QLabel("●")
-        self._status_dot.setFont(QFont("Segoe UI", 10))
-        self._status_dot.setStyleSheet("color: #ffb347;")
-        hdr.addWidget(self._status_dot)
-
-        close_btn = QPushButton("✕")
-        close_btn.setFixedSize(20, 20)
-        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        close_btn.setStyleSheet("QPushButton { color: #8e949d; border: none; font-weight: bold; } QPushButton:hover { color: #ff5555; }")
-        close_btn.clicked.connect(self.hide)
-        hdr.addWidget(close_btn)
-        lay.addLayout(hdr)
-
-        # Controls Row: Invert X and Mouse Toggle
-        ctrl_row = QHBoxLayout()
-        ctrl_row.setSpacing(6)
-
-        self._mouse_btn = QPushButton("🖱 Mouse: ON")
-        self._mouse_btn.setCheckable(True)
-        self._mouse_btn.setChecked(True)
-        self._mouse_btn.setFixedHeight(24)
-        self._mouse_btn.setStyleSheet(
-            "QPushButton { background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: bold; }"
-            "QPushButton:!checked { background: rgba(255, 255, 255, 0.05); color: #888; border: 1px solid rgba(255, 255, 255, 0.15); }"
-        )
-        self._mouse_btn.toggled.connect(self._toggle_mouse)
-        ctrl_row.addWidget(self._mouse_btn)
-
-        self._invert_btn = QPushButton("⇄ Invert: ON")
-        self._invert_btn.setCheckable(True)
-        self._invert_btn.setChecked(True)
-        self._invert_btn.setFixedHeight(24)
-        self._invert_btn.setStyleSheet(
-            "QPushButton { background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: bold; }"
-            "QPushButton:!checked { background: rgba(255, 255, 255, 0.05); color: #888; border: 1px solid rgba(255, 255, 255, 0.15); }"
-        )
-        self._invert_btn.toggled.connect(self._toggle_invert)
-        ctrl_row.addWidget(self._invert_btn)
-
-        self._sens_box = QComboBox()
-        self._sens_box.addItems(["Low", "Med", "High", "Ultra"])
-        self._sens_box.setCurrentText("Med")
-        self._sens_box.setFixedHeight(24)
-        self._sens_box.setStyleSheet(
-            "QComboBox { background: rgba(255,255,255,0.05); color: #f4f6f8; border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 4px; font-size: 10px; padding: 1px 4px; }"
-            "QComboBox::drop-down { border: none; }"
-        )
-        self._sens_box.currentTextChanged.connect(self._on_sens_changed)
-        ctrl_row.addWidget(self._sens_box)
-        lay.addLayout(ctrl_row)
-
-        # Holographic Skeleton Canvas
-        self._canvas = _GestureRenderCanvas(self)
-        self._canvas.setFixedHeight(180)
-        self._canvas.setStyleSheet("border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.2);")
-        lay.addWidget(self._canvas)
-
-        # Telemetry info rows
-        info_lay = QGridLayout()
-        info_lay.setSpacing(4)
-
-        info_lay.addWidget(QLabel("GESTURE:"), 0, 0)
-        self._gesture_lbl = QLabel("None")
-        self._gesture_lbl.setStyleSheet("color: #00e5ff; font-weight: bold;")
-        info_lay.addWidget(self._gesture_lbl, 0, 1)
-
-        info_lay.addWidget(QLabel("STATUS:"), 1, 0)
-        self._status_lbl = QLabel("Standby")
-        self._status_lbl.setStyleSheet("color: #ffffff;")
-        info_lay.addWidget(self._status_lbl, 1, 1)
-
-        for i in range(info_lay.count()):
-            w = info_lay.itemAt(i).widget()
-            if isinstance(w, QLabel) and w not in (self._gesture_lbl, self._status_lbl):
-                w.setStyleSheet("color: #8e949d; font-size: 10px; font-weight: bold;")
-        lay.addLayout(info_lay)
-
-        # Hook to gesture controller
-        try:
-            from modules.gesture_controller import GestureController
-            gc = GestureController.get_instance()
-            gc.set_frame_callback(self._on_tracking_frame)
-        except Exception:
-            pass
-
-    def _toggle_mouse(self, checked: bool):
-        try:
-            from modules.gesture_controller import GestureController
-            gc = GestureController.get_instance()
-            gc.set_mouse_control(checked)
-            self._mouse_btn.setText("🖱 Mouse: ON" if checked else "🖱 Mouse: OFF")
-        except Exception:
-            pass
-
-    def _toggle_invert(self, checked: bool):
-        try:
-            from modules.gesture_controller import GestureController
-            gc = GestureController.get_instance()
-            gc.set_invert_x(checked)
-            self._canvas.set_invert_x(checked)
-            self._invert_btn.setText("⇄ Invert: ON" if checked else "⇄ Invert: OFF")
-        except Exception:
-            pass
-
-    def _on_sens_changed(self, text: str):
-        mapping = {"Low": "Low", "Med": "Medium", "High": "High", "Ultra": "Ultra"}
-        try:
-            from modules.gesture_controller import GestureController
-            gc = GestureController.get_instance()
-            gc.set_sensitivity(mapping.get(text, "Medium"))
-        except Exception:
-            pass
-
-    def _on_tracking_frame(self, landmarks: list, state: dict, confidence: float):
-        if not self.isVisible():
-            return
-        has_hand = bool(landmarks and len(landmarks) >= 21)
-        self._canvas.set_hand_visible(has_hand)
-        if has_hand:
-            self._canvas.set_landmarks(landmarks)
-            self._status_dot.setStyleSheet("color: #37ff5f;")
-            self._status_lbl.setText("Tracking Active")
-            self._gesture_lbl.setText(state.get("gesture_name", "Hand Tracking"))
-        else:
-            self._status_dot.setStyleSheet("color: #ffb347;")
-            self._status_lbl.setText("Searching for hand...")
-            self._gesture_lbl.setText("None")
+for _cls in (SetupOverlay, CustomizeOverlay, PluginManagerOverlay, ConfirmBanner,
+             AudioDeviceOverlay, MemoryOverlay, PluginSettingsOverlay, RemoteKeyOverlay):
+    _framed(_cls)

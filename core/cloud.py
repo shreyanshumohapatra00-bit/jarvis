@@ -410,7 +410,7 @@ def send_wake(cfg: dict) -> str:
             with urllib.request.urlopen(req, timeout=15) as resp:
                 code = resp.status
         except Exception as e:
-            # The URL may carry a token; never  it.
+            # The URL may carry a token; never echo it.
             raise RuntimeError(f"the wake URL did not accept the request ({type(e).__name__})") from None
         if code >= 400:
             raise RuntimeError(f"the wake URL answered {code}")
@@ -2931,3 +2931,12 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ── Weather for plugins (MET Norway) ──────────────────────────────────────────
+# Plugins written for Torvis ask core.cloud for these; they live in
+# core/weather_met.py. weather_today above stays Jarvis's own.
+from core.weather_met import (  # noqa: E402,F401
+    GEOCODER, MET_FORECAST, WEATHER_CREDIT, _forecast, forecast_days,
+    geocoder_base, place_of, place_zone, weather_ua,
+)

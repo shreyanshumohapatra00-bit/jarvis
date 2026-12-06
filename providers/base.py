@@ -32,13 +32,13 @@ THE DIRECTION OF THE CONTRACT — THIS IS THE IMPORTANT PART
 
     It is tempting to invent a neutral interface and translate both sides onto
     it. That would mean rewriting main.py's receive loop, the viseme extractor,
-    the  guard, the avatar's mouth, the tool dispatcher and the interrupt
+    the echo guard, the avatar's mouth, the tool dispatcher and the interrupt
     path — eight thousand lines that already work — so that a folder which may
     not even be installed can feel symmetrical. The new thing adapts to the old
     thing, because the old thing is the one with the users.
 
     The payoff is not small. An engine that emits Live-shaped events inherits
-    the avatar, the lip-sync, the self- guard, push-to-talk, the wake word,
+    the avatar, the lip-sync, the self-echo guard, push-to-talk, the wake word,
     undo, the confirmation gate, memory, and every action and plugin — without
     one line of any of them changing.
 
@@ -199,7 +199,7 @@ class Msg:
 
     @staticmethod
     def heard(text: str) -> "Msg":
-        """What the user said — feeds the log and the self- guard's clock."""
+        """What the user said — feeds the log and the self-echo guard's clock."""
         return Msg(server_content=ServerContent(
             input_transcription=Transcription(text)))
 
